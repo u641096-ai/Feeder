@@ -510,6 +510,7 @@ fun LinearImageContent(
     onLinkClick: (url: String, index: Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    return //이미지 렌더링 차단. 20261128. 수정(추가만)함 
     if (linearImage.sources.isEmpty()) {
         return
     }
