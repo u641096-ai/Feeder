@@ -1,4 +1,4 @@
-name: Build E-ink Feeder APK
+name: Build E-ink Feeder Release APK
 
 on:
   push:
@@ -22,11 +22,19 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
+      - name: Build Unsigned Release APK
+        run: ./gradlew assembleFdroidRelease
 
-      - name: Upload APK
+      - name: Generate Keystore and Sign APK
+        run: |
+          keytool -genkey -v -keystore eink.keystore -alias eink -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=EinkUser, OU=Personal, O=Personal, L=Seoul, ST=Seoul, C=KR"
+          UNSIGNED_APK=$(find app/build/outputs/apk -name "*release-unsigned.apk" | head -n 1)
+          BUILD_TOOLS_DIR=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          $BUILD_TOOLS_DIR/zipalign -v -p 4 "$UNSIGNED_APK" aligned-release.apk
+          $BUILD_TOOLS_DIR/apksigner sign --ks eink.keystore --ks-key-alias eink --ks-pass pass:123456 --key-pass pass:123456 --out Feeder-Eink-Release.apk aligned-release.apk
+
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Feeder-Eink-APK
-          path: app/build/outputs/apk/**/*.apk
+          name: Feeder-Eink-Release-APK
+          path: Feeder-Eink-Release.apk
