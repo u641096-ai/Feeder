@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
@@ -32,12 +35,12 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nononsenseapps.feeder.R
 import com.nononsenseapps.feeder.model.PodcastPlayerState
-import com.nononsenseapps.feeder.ui.compose.components.PaddedBottomAppBar
 import com.nononsenseapps.feeder.ui.compose.feed.PlainTooltipBox
 
 @Composable
@@ -70,6 +73,7 @@ fun HideablePodcastPlayer(
     }
 }
 
+// [E-ink 개조] 시간 상단 초슬림 + 하단 [버튼 4개 + 긴 재생바] 1줄 통합 (20261128)
 @Composable
 fun PodcastPlayerBar(
     viewState: PodcastPlayerState,
@@ -96,71 +100,59 @@ fun PodcastPlayerBar(
         color = containerColor,
         tonalElevation = 0.dp,
     ) {
-        Column {
+        Column(modifier = Modifier.navigationBarsPadding()) {
             if (viewState.isLoading || viewState.isBuffering) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
 
             if (viewState.errorMessage == null) {
-                Slider(
-                    value = sliderPosition.coerceIn(0f, viewState.durationMillis.toFloat().coerceAtLeast(0f)),
-                    onValueChange = {
-                        isDragging = true
-                        sliderPosition = it
-                    },
-                    onValueChangeFinished = {
-                        isDragging = false
-                        onSeekTo(sliderPosition.toInt())
-                    },
-                    valueRange = 0f..viewState.durationMillis.toFloat().coerceAtLeast(0f),
-                    enabled = viewState.canSeek,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(start = 12.dp, end = 12.dp, top = 8.dp),
-                )
-
                 Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
+                            .padding(start = 160.dp, end = 12.dp, top = 2.dp),
                 ) {
                     Text(
                         text = formatPodcastDuration(viewState.positionMillis),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
                         text = formatPodcastDuration(viewState.durationMillis),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                     )
                 }
-            } else {
-                Text(
-                    text = viewState.errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
 
-            PaddedBottomAppBar(
-                containerColor = containerColor,
-                tonalElevation = 0.dp,
-                actions = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 4.dp, end = 12.dp, bottom = 2.dp),
+                ) {
                     PlainTooltipBox(tooltip = { Text(stringResource(R.string.stop_audio)) }) {
-                        IconButton(onClick = onStop) {
+                        IconButton(
+                            onClick = onStop,
+                            modifier = Modifier.size(38.dp),
+                        ) {
                             Icon(
                                 Icons.Default.Stop,
                                 contentDescription = stringResource(R.string.stop_audio),
                             )
                         }
                     }
-                    Crossfade(targetState = viewState.isPlaying) { playing ->
+
+
+
+
+
+                                        Crossfade(targetState = viewState.isPlaying) { playing ->
                         if (playing) {
                             PlainTooltipBox(tooltip = { Text(stringResource(R.string.pause_audio)) }) {
-                                IconButton(onClick = onPause) {
+                                IconButton(
+                                    onClick = onPause,
+                                    modifier = Modifier.size(38.dp),
+                                ) {
                                     Icon(
                                         Icons.Default.Pause,
                                         contentDescription = stringResource(R.string.pause_audio),
@@ -169,7 +161,10 @@ fun PodcastPlayerBar(
                             }
                         } else {
                             PlainTooltipBox(tooltip = { Text(stringResource(R.string.play_audio)) }) {
-                                IconButton(onClick = onPlay) {
+                                IconButton(
+                                    onClick = onPlay,
+                                    modifier = Modifier.size(38.dp),
+                                ) {
                                     Icon(
                                         Icons.Default.PlayArrow,
                                         contentDescription = stringResource(R.string.play_audio),
@@ -182,6 +177,7 @@ fun PodcastPlayerBar(
                         IconButton(
                             onClick = onSeekBack,
                             enabled = viewState.canSeek,
+                            modifier = Modifier.size(38.dp),
                         ) {
                             Icon(
                                 Icons.Default.Replay10,
@@ -193,6 +189,7 @@ fun PodcastPlayerBar(
                         IconButton(
                             onClick = onSeekForward,
                             enabled = viewState.canSeek,
+                            modifier = Modifier.size(38.dp),
                         ) {
                             Icon(
                                 Icons.Default.Forward10,
@@ -200,8 +197,34 @@ fun PodcastPlayerBar(
                             )
                         }
                     }
-                },
-            )
+
+                    Slider(
+                        value = sliderPosition.coerceIn(0f, viewState.durationMillis.toFloat().coerceAtLeast(0f)),
+                        onValueChange = {
+                            isDragging = true
+                            sliderPosition = it
+                        },
+                        onValueChangeFinished = {
+                            isDragging = false
+                            onSeekTo(sliderPosition.toInt())
+                        },
+                        valueRange = 0f..viewState.durationMillis.toFloat().coerceAtLeast(0f),
+                        enabled = viewState.canSeek,
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .height(32.dp)
+                                .padding(start = 8.dp),
+                    )
+                }
+            } else {
+                Text(
+                    text = viewState.errorMessage,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
         }
     }
 }
