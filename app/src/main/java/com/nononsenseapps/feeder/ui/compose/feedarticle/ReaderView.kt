@@ -382,7 +382,7 @@ fun ReaderView(
                             Int.MAX_VALUE
                         }
 
-                    if (imageWidth > 0) {
+                    if (false && imageWidth > 0) { //상단 대표 이미지 차단. 20261128. 수정함
                         offsetCounter++
                         run {
                             BoxWithConstraints(
