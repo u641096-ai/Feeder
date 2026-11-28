@@ -352,6 +352,7 @@ fun LinearVideoContent(
     onLinkClick: (url: String, index: Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    return //동영상 렌더링 차단. 20261128. 수정(추가만)함
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp),
